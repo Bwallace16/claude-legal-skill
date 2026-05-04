@@ -1,5 +1,30 @@
 # Changelog
 
+## [4.0.0] - 2026-05-04
+
+### Added
+- **Draft Mode** — generate complete legal documents from requirements with post-draft notes
+- **Compliance Mode** — GDPR, CCPA/CPRA, HIPAA, and SOX regulatory gap analysis checklists
+- **Research Mode** — plain-English legal concept explanations
+- Step 0 mode detection (Review / Draft / Compliance / Research)
+- Employment Agreement checklist (equity, non-compete enforceability, IP assignment, severance)
+- IP & License Agreement checklist (exclusivity, improvements ownership, open source compliance)
+- Privacy Policy / DPA checklist (Art. 28, data subject rights, international transfers)
+- Operating Agreement / Shareholder Agreement checklist (anti-dilution, liquidation preference, drag-along)
+- Commercial Lease checklist (TI allowance, NNN caps, holdover, personal guarantee)
+- Structured JSON redlines output block for legal-redline-tools integration
+- 6 new red flags (broad IP assignment, no data portability, no severance, equity clawback, residuals clause)
+- Employment-specific risk categories (at-will, severance, good reason, equity acceleration, clawback)
+- Privacy & data risk categories (subprocessor approval, international transfers, breach notification)
+- Jurisdiction table for non-competes by state (CO and WA added)
+- International jurisdiction section (UK GDPR, Canada, Australia, Singapore, Japan)
+- Arbitration venue guide (AAA, JAMS, SIAC, LCIA, ICC)
+- Market benchmarks for M&A indemnity cap, executive severance, equity vesting, security deposit, TI allowance
+
+### Changed
+- Skill renamed from `contract-review` to `legal-assistant` to reflect expanded scope
+- README updated to document all four modes and new document types
+
 ## [3.0.0] - 2026-01-26
 
 ### Added

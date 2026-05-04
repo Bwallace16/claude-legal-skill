@@ -1,12 +1,12 @@
-# Contract Review — Agent Skill for Legal Analysis
+# Legal Assistant — Agent Skill for Legal Analysis
 
-> AI-powered contract review with CUAD risk detection, market benchmarks, and lawyer-ready redlines
+> AI-powered legal assistant with contract review, drafting, compliance analysis, and CUAD risk detection
 
 [![GitHub stars](https://img.shields.io/github/stars/evolsb/claude-legal-skill)](https://github.com/evolsb/claude-legal-skill/stargazers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-Compatible-blueviolet)](https://agentskills.io)
 [![CUAD](https://img.shields.io/badge/CUAD-41%20Categories-green)](https://github.com/TheAtticusProject/cuad)
-[![Version](https://img.shields.io/badge/version-3.0.0-blue)]()
+[![Version](https://img.shields.io/badge/version-4.0.0-blue)]()
 
 **Works with:** Claude Code · OpenAI Codex · Cursor · GitHub Copilot · Gemini CLI · [26+ tools](https://agentskills.io)
 
@@ -14,10 +14,10 @@
 
 ```bash
 # Claude Code
-git clone https://github.com/evolsb/claude-legal-skill ~/.claude/skills/contract-review
+git clone https://github.com/evolsb/claude-legal-skill ~/.claude/skills/legal-assistant
 
 # OpenAI Codex
-git clone https://github.com/evolsb/claude-legal-skill ~/.codex/skills/contract-review
+git clone https://github.com/evolsb/claude-legal-skill ~/.codex/skills/legal-assistant
 
 # Other Agent Skills-compatible tools — clone to your tool's skills directory
 ```
@@ -26,6 +26,12 @@ git clone https://github.com/evolsb/claude-legal-skill ~/.codex/skills/contract-
 
 ```
 Review this NDA - I'm the receiving party
+
+Draft a SaaS agreement - I'm the vendor, customer is a startup
+
+Is this employment agreement GDPR compliant?
+
+What's the standard liability cap for a $200K SaaS contract?
 ```
 
 ### Example Output
@@ -44,13 +50,16 @@ I was reviewing real contracts — NDAs, SaaS agreements, M&A docs, merchant agr
 
 Nothing worked as a drop-in skill. So I built one grounded in the [CUAD dataset](https://github.com/TheAtticusProject/cuad) (41 legal risk categories from 510 real contracts), tested it against actual agreements, and iterated until the output was useful for real negotiations.
 
-The result: position-aware review with market benchmarks, document-type checklists, and actual redline language — not just a list of issues.
+v4.0.0 expands beyond contract review into a full legal assistant — draft mode, regulatory compliance analysis, employment law, IP licensing, privacy/data law, and international considerations.
 
 ---
 
 ## What It Does
 
-Analyzes legal contracts and outputs:
+Four modes to cover the full legal workflow:
+
+### Review Mode
+Analyzes existing legal contracts and outputs:
 - **Risk assessment** with severity ratings (🔴 Critical / 🟡 Important / 🟢 Acceptable)
 - **Red flags quick scan** — instant danger sign detection
 - **Key terms table** with section references
@@ -59,8 +68,27 @@ Analyzes legal contracts and outputs:
 - **Specific redlines** — actual replacement language, not just "negotiate this"
 - **Missing provisions** with suggested language to add
 - **Internal consistency checks** (broken cross-references, undefined terms)
+- **Structured JSON redlines** for use with [legal-redline-tools](https://github.com/evolsb/legal-redline-tools)
 
-### Generate Deliverables with legal-redline-tools
+### Draft Mode
+Generates complete legal documents from requirements:
+- Full document with all standard provisions
+- Placeholders for negotiated terms
+- Post-draft notes on choices made and expected counterparty pushback
+
+### Compliance Mode
+Checks documents against specific regulations:
+- **GDPR** — 10-point Art. 6/13/14/28 compliance checklist
+- **CCPA/CPRA** — California privacy law requirements
+- **HIPAA** — Business associate agreements and PHI controls
+- **SOX** — Material contract disclosure triggers
+
+### Research Mode
+Plain-English explanations of legal concepts, clauses, and market standards.
+
+---
+
+## Generate Deliverables with legal-redline-tools
 
 This skill outputs structured JSON redlines. To produce the tracked-changes Word docs and redline PDFs that lawyers actually send, pair with [**legal-redline-tools**](https://github.com/evolsb/legal-redline-tools):
 
@@ -79,53 +107,56 @@ legal-redline apply contract.docx redlined.docx \
 ## Features
 
 ### Position-Aware Review
-Tell it which party you are (customer, vendor, buyer, seller, receiving party) — the skill adjusts what it flags as risky.
+Tell it which party you are (customer, vendor, buyer, seller, employee, employer, receiving party) — the skill adjusts what it flags as risky.
 
 ### Document Type Checklists
 Specialized checklists for each contract type:
 - **NDA** — confidentiality term, non-solicitation, standstill, destruction certification
 - **SaaS/MSA** — SLA, data export, suspension rights, price caps
+- **Employment** — equity terms, non-compete enforceability, IP assignment scope, severance
+- **IP & Licensing** — exclusivity, improvements ownership, royalty structure, open source compliance
+- **Privacy Policy / DPA** — GDPR Art. 28, data subject rights, international transfer mechanisms
 - **Payment/Merchant** — reserves, chargebacks, network rules, auto-debit
-- **M&A** — earnouts, escrow, rep survival, sandbagging
-- **Finder/Broker** — fee tails, covered buyer definitions, joint representation
+- **M&A** — earnouts, escrow, rep survival, sandbagging, R&W insurance
+- **Operating/Shareholder** — voting thresholds, anti-dilution, liquidation preference, founder vesting
+- **Commercial Lease** — TI allowance, NNN caps, renewal options, personal guarantee burn-off
+- **Finder/Broker** — fee tails, covered buyer definitions, FINRA registration
 
 ### Market Standard Benchmarks
 Compares terms to industry norms with clear thresholds:
 
 | Provision | Standard | Yellow | Red |
 |-----------|----------|--------|-----|
-| Liability cap | 12 months | 6-11 mo | <6 mo |
+| Liability cap (SaaS) | 12 months | 6-11 mo | <6 mo |
 | Auto-renewal notice | 90+ days | 60-89 | <60 |
 | Non-compete | 1-2 years | 3-4 years | 5+ |
 | Rep survival (M&A) | 12-18 mo | 24-30 mo | 36+ mo |
+| M&A indemnity cap | 10-20% price | 20-30% | >30% |
+| Severance (executive) | 6-12 months | 3-6 months | None |
 
 ### Negotiability Ratings
-Tells you what's actually changeable:
+Tells you what's actually changeable given leverage:
 - **High** — Mutual termination, cure periods, data export
-- **Medium** — Liability cap increases, price caps
+- **Medium** — Liability cap increases, price caps, non-compete scope
 - **Low** — Network rules, regulatory requirements
+- **None** — Card network mandates, banking/securities law
 
 ### Red Flags Quick Scan
-Instant detection of danger signs:
+Instant detection of 17 danger signs including:
 - Liability cap < 6 months
 - Uncapped indemnification
 - Unilateral amendment rights
 - Perpetual obligations
 - Offshore jurisdiction (BVI, Cayman)
+- Broad IP assignment covering pre-existing work
+- Residuals clause in NDAs
 
 ### Jurisdiction Awareness
 Flags when governing law affects enforceability:
-- Non-competes void in CA/ND/OK/MN
-- Delaware vs NY vs CA implications
-- Offshore jurisdiction cost/enforcement concerns
-
-### M&A Support
-Special handling for acquisition agreements:
-- Earnout mechanics and measurement
-- Rep & warranty survival periods
-- Working capital adjustments
-- Escrow/holdback provisions
-- Employment comp in deal value calculations
+- Non-competes void in CA/ND/OK/MN and restricted in CO/WA
+- Delaware vs NY vs CA vs TX implications
+- Post-Brexit UK GDPR separate from EU GDPR
+- International: PIPEDA, Australian Privacy Act, Singapore PDPA, Japan APPI
 
 ---
 
@@ -135,10 +166,10 @@ This skill follows the open [Agent Skills standard](https://agentskills.io) and 
 
 ```bash
 # Claude Code
-git clone https://github.com/evolsb/claude-legal-skill ~/.claude/skills/contract-review
+git clone https://github.com/evolsb/claude-legal-skill ~/.claude/skills/legal-assistant
 
 # OpenAI Codex
-git clone https://github.com/evolsb/claude-legal-skill ~/.codex/skills/contract-review
+git clone https://github.com/evolsb/claude-legal-skill ~/.codex/skills/legal-assistant
 
 # Cursor, Copilot, Gemini CLI, etc.
 # Clone to your tool's skills directory
@@ -147,7 +178,7 @@ git clone https://github.com/evolsb/claude-legal-skill ~/.codex/skills/contract-
 ### Development (Symlink)
 ```bash
 git clone https://github.com/evolsb/claude-legal-skill ~/Developer/claude-legal-skill
-ln -s ~/Developer/claude-legal-skill ~/.claude/skills/contract-review
+ln -s ~/Developer/claude-legal-skill ~/.claude/skills/legal-assistant
 ```
 
 ---
@@ -164,6 +195,12 @@ What are the termination provisions? I'm the customer.
 Review this acquisition agreement - I'm the seller
 
 Check this merchant agreement - what's my chargeback exposure?
+
+Draft a mutual NDA for a software development engagement
+
+Is this employment agreement enforceable in California?
+
+Does this DPA satisfy GDPR Article 28 requirements?
 ```
 
 See [examples/](examples/) for full sample outputs.
@@ -173,7 +210,7 @@ See [examples/](examples/) for full sample outputs.
 ## Limitations
 
 - **Not legal advice** — always have material terms reviewed by qualified counsel
-- **US law focus** — analysis defaults to US; provisions vary by jurisdiction
+- **US law focus** — analysis defaults to US; international provisions noted but require local counsel
 - **Context window** — very long contracts may need section-by-section review
 
 ## Accuracy
