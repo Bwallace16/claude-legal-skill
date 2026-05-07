@@ -1,6 +1,6 @@
-# Legal Assistant — Agent Skill for Legal Analysis
+# Legal Skills Suite — In-House Counsel + Legal Assistant
 
-> AI-powered legal assistant with contract review, drafting, compliance analysis, and CUAD risk detection
+> Two companion skills: an in-house General Counsel for strategic advice, and a document engine for contract review, drafting, and compliance analysis
 
 [![GitHub stars](https://img.shields.io/github/stars/evolsb/claude-legal-skill)](https://github.com/evolsb/claude-legal-skill/stargazers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -10,28 +10,42 @@
 
 **Works with:** Claude Code · OpenAI Codex · Cursor · GitHub Copilot · Gemini CLI · [26+ tools](https://agentskills.io)
 
+## Two Skills, One Repo
+
+| Skill | File | Purpose |
+|-------|------|---------|
+| **inhouse-counsel** | `counsel/skill.md` | Strategic GC — advice, deals, risk, negotiation |
+| **legal-assistant** | `skill.md` | Document engine — review, draft, redline, compliance |
+
+`inhouse-counsel` automatically hands off document work to `legal-assistant`. Use `inhouse-counsel` as your primary entry point for anything legal.
+
 ## Quick Install
 
 ```bash
-# Claude Code
-git clone https://github.com/evolsb/claude-legal-skill ~/.claude/skills/legal-assistant
+# Install both skills (Claude Code)
+git clone https://github.com/evolsb/claude-legal-skill ~/.claude/skills/legal-suite
 
-# OpenAI Codex
-git clone https://github.com/evolsb/claude-legal-skill ~/.codex/skills/legal-assistant
+# Install inhouse-counsel only
+git clone https://github.com/evolsb/claude-legal-skill /tmp/legal-skill
+ln -s /tmp/legal-skill/counsel ~/.claude/skills/inhouse-counsel
+ln -s /tmp/legal-skill ~/.claude/skills/legal-assistant
 
-# Other Agent Skills-compatible tools — clone to your tool's skills directory
+# OpenAI Codex / other tools — clone to your tool's skills directory
 ```
 
 ## Try It
 
 ```
+[inhouse-counsel]
+What's my exposure if a contractor claims they own the IP they built for Bluerock?
+
+Should Braveheart Group hold this real estate asset directly or through a subsidiary?
+
+We're getting a term sheet tomorrow — what should I watch for?
+
 Review this NDA - I'm the receiving party
 
 Draft a SaaS agreement - I'm the vendor, customer is a startup
-
-Is this employment agreement GDPR compliant?
-
-What's the standard liability cap for a $200K SaaS contract?
 ```
 
 ### Example Output

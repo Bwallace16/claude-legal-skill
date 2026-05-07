@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.1.0] - 2026-05-07
+
+### Added
+- `counsel/skill.md` — new `inhouse-counsel` skill: acts as in-house General Counsel for Brent Wallace, Bluerock, and Braveheart Group
+- Domain Mastery Protocol: rapidly internalizes any industry or legal domain before advising
+- Practice area playbooks: Corporate, Contracts, Real Estate, Finance/Investment, Employment, IP, Disputes, Regulatory, Personal/Cross-Entity
+- Strategic counsel framework: risk matrix, negotiation intelligence, business reality check
+- Escalation protocol: when and how to bring in outside specialists
+- Attorney-client privilege guidance
+- Companion integration: `inhouse-counsel` auto-hands off document tasks to `legal-assistant`
+- `legal-assistant` updated to note companion relationship and companion trigger phrase
+
 ## [4.0.0] - 2026-05-04
 
 ### Added

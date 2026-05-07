@@ -8,12 +8,17 @@ version: 4.0.0
 
 Comprehensive legal analysis, drafting, and compliance review. Built on CUAD (41 risk categories), LegalBench, ContractEval, and real-world contract testing.
 
+## Companion Skill
+
+This skill is the document engine for **inhouse-counsel** (`counsel/skill.md`). When `inhouse-counsel` identifies a document task, it hands off here for full clause-by-clause analysis, drafting, and structured redlines. Can also be used standalone.
+
 ## When to Activate
 
 **Review mode:** "review contract", "analyze agreement", "check this NDA", "what are my risks", user uploads or pastes a legal document
 **Draft mode:** "draft an NDA", "write an employment agreement", "create a license"
 **Compliance mode:** "GDPR compliance", "privacy policy review", "is this HIPAA compliant", "check against regulations"
 **Research mode:** "explain this clause", "what's the standard for...", "how does X work legally"
+**Companion trigger:** inhouse-counsel says "Switching to legal-assistant for document analysis"
 
 ---
 
