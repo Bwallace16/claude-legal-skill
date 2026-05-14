@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Claude Code Insights</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #f8fafc; color: #334155; line-height: 1.65; padding: 48px 24px; }
+    .container { max-width: 800px; margin: 0 auto; }
+    h1 { font-size: 32px; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+    h2 { font-size: 20px; font-weight: 600; color: #0f172a; margin-top: 48px; margin-bottom: 16px; }
+    .subtitle { color: #64748b; font-size: 15px; margin-bottom: 32px; }
+    .nav-toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 32px 0; padding: 16px; background: white; border-radius: 8px; border: 1px solid #e2e8f0; }
+    .nav-toc a { font-size: 12px; color: #64748b; text-decoration: none; padding: 6px 12px; border-radius: 6px; background: #f1f5f9; transition: all 0.15s; }
+    .nav-toc a:hover { background: #e2e8f0; color: #334155; }
+    .stats-row { display: flex; gap: 24px; margin-bottom: 40px; padding: 20px 0; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; }
+    .stat { text-align: center; }
+    .stat-value { font-size: 24px; font-weight: 700; color: #0f172a; }
+    .stat-label { font-size: 11px; color: #64748b; text-transform: uppercase; }
+    .at-a-glance { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: 1px solid #f59e0b; border-radius: 12px; padding: 20px 24px; margin-bottom: 32px; }
+    .glance-title { font-size: 16px; font-weight: 700; color: #92400e; margin-bottom: 16px; }
+    .glance-sections { display: flex; flex-direction: column; gap: 12px; }
+    .glance-section { font-size: 14px; color: #78350f; line-height: 1.6; }
+    .glance-section strong { color: #92400e; }
+    .see-more { color: #b45309; text-decoration: none; font-size: 13px; white-space: nowrap; }
+    .see-more:hover { text-decoration: underline; }
+    .project-areas { display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+    .project-area { background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; }
+    .area-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .area-name { font-weight: 600; font-size: 15px; color: #0f172a; }
+    .area-count { font-size: 12px; color: #64748b; background: #f1f5f9; padding: 2px 8px; border-radius: 4px; }
+    .area-desc { font-size: 14px; color: #475569; line-height: 1.5; }
+    .narrative { background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-bottom: 24px; }
+    .narrative p { margin-bottom: 12px; font-size: 14px; color: #475569; line-height: 1.7; }
+    .key-insight { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px 16px; margin-top: 12px; font-size: 14px; color: #166534; }
+    .section-intro { font-size: 14px; color: #64748b; margin-bottom: 16px; }
+    .big-wins { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+    .big-win { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 16px; }
+    .big-win-title { font-weight: 600; font-size: 15px; color: #166534; margin-bottom: 8px; }
+    .big-win-desc { font-size: 14px; color: #15803d; line-height: 1.5; }
+    .friction-categories { display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px; }
+    .friction-category { background: #fef2f2; border: 1px solid #fca5a5; border-radius: 8px; padding: 16px; }
+    .friction-title { font-weight: 600; font-size: 15px; color: #991b1b; margin-bottom: 6px; }
+    .friction-desc { font-size: 13px; color: #7f1d1d; margin-bottom: 10px; }
+    .features-section, .patterns-section { display: flex; flex-direction: column; gap: 12px; margin: 16px 0; }
+    .feature-card { background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; padding: 16px; }
+    .pattern-card { background: #f0f9ff; border: 1px solid #7dd3fc; border-radius: 8px; padding: 16px; }
+    .feature-title, .pattern-title { font-weight: 600; font-size: 15px; color: #0f172a; margin-bottom: 6px; }
+    .feature-oneliner { font-size: 14px; color: #475569; margin-bottom: 8px; }
+    .pattern-summary { font-size: 14px; color: #475569; margin-bottom: 8px; }
+    .feature-why, .pattern-detail { font-size: 13px; color: #334155; line-height: 1.5; }
+    .horizon-section { display: flex; flex-direction: column; gap: 16px; }
+    .horizon-card { background: linear-gradient(135deg, #faf5ff 0%, #f5f3ff 100%); border: 1px solid #c4b5fd; border-radius: 8px; padding: 16px; }
+    .horizon-title { font-weight: 600; font-size: 15px; color: #5b21b6; margin-bottom: 8px; }
+    .horizon-possible { font-size: 14px; color: #334155; margin-bottom: 10px; line-height: 1.5; }
+    .fun-ending { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: 1px solid #fbbf24; border-radius: 12px; padding: 24px; margin-top: 40px; text-align: center; }
+    .fun-headline { font-size: 18px; font-weight: 600; color: #78350f; margin-bottom: 8px; }
+    .fun-detail { font-size: 14px; color: #92400e; }
+    @media (max-width: 640px) { .stats-row { justify-content: center; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Claude Code Insights</h1>
+    <p class="subtitle">0 messages across 0 sessions (1 total)</p>
+
+    <div class="at-a-glance">
+      <div class="glance-title">At a Glance</div>
+      <div class="glance-sections">
+        <div class="glance-section"><strong>What's working:</strong> There isn't any captured session data to analyze yet. Once you start logging real sessions, this is where we'd highlight your unique style and standout moments.</div>
+        <div class="glance-section"><strong>What's hindering you:</strong> Data collection doesn't appear to be active &mdash; without it, you're missing out on personalized feedback that could meaningfully sharpen your workflow over time.</div>
+        <div class="glance-section"><strong>Quick wins to try:</strong> Start by creating a CLAUDE.md file in your main project to encode conventions once instead of re-explaining them each session.</div>
+        <div class="glance-section"><strong>Ambitious workflows:</strong> Lean into test-driven autonomous loops: write a thorough test suite, then let Claude iterate on implementation until everything passes without your hand on the wheel.</div>
+      </div>
+    </div>
+
+    <nav class="nav-toc">
+      <a href="#section-work">What You Work On</a>
+      <a href="#section-usage">How You Use CC</a>
+      <a href="#section-wins">Impressive Things</a>
+      <a href="#section-friction">Where Things Go Wrong</a>
+      <a href="#section-features">Features to Try</a>
+      <a href="#section-horizon">On the Horizon</a>
+    </nav>
+
+    <div class="stats-row">
+      <div class="stat"><div class="stat-value">0</div><div class="stat-label">Messages</div></div>
+      <div class="stat"><div class="stat-value">+0/-0</div><div class="stat-label">Lines</div></div>
+      <div class="stat"><div class="stat-value">0</div><div class="stat-label">Files</div></div>
+      <div class="stat"><div class="stat-value">0</div><div class="stat-label">Days</div></div>
+      <div class="stat"><div class="stat-value">0</div><div class="stat-label">Msgs/Day</div></div>
+    </div>
+
+    <h2 id="section-work">What You Work On</h2>
+    <div class="project-areas">
+      <div class="project-area">
+        <div class="area-header"><span class="area-name">No Data Available</span><span class="area-count">~0 sessions</span></div>
+        <div class="area-desc">No Claude Code usage data was provided for analysis. The dataset contains zero sessions, messages, and no captured activity.</div>
+      </div>
+      <div class="project-area">
+        <div class="area-header"><span class="area-name">Empty Dataset</span><span class="area-count">~0 sessions</span></div>
+        <div class="area-desc">All metrics including tool usage, goals, outcomes, and languages are empty. No session summaries or friction details were included in the input.</div>
+      </div>
+    </div>
+
+    <h2 id="section-usage">How You Use Claude Code</h2>
+    <div class="narrative">
+      <p>There is no usage data available to analyze. With <strong>zero sessions, zero messages, and no captured tool usage or instructions</strong>, there is no behavioral signal to interpret.</p>
+      <div class="key-insight"><strong>Key pattern:</strong> No interaction data available to characterize a style.</div>
+    </div>
+
+    <h2 id="section-wins">Impressive Things You Did</h2>
+    <p class="section-intro">With no usage data available yet, here are general workflows that tend to work well in Claude Code.</p>
+    <div class="big-wins">
+      <div class="big-win"><div class="big-win-title">Plan Before You Code</div><div class="big-win-desc">Taking time to outline your approach before diving into implementation helps catch design issues early and leads to cleaner, more maintainable code.</div></div>
+      <div class="big-win"><div class="big-win-title">Iterative Verification</div><div class="big-win-desc">Verifying changes incrementally rather than batching everything at the end means bugs get caught when they're easy to fix.</div></div>
+      <div class="big-win"><div class="big-win-title">Clear Context Setting</div><div class="big-win-desc">Providing relevant file paths, error messages, and goals upfront lets Claude work efficiently without needing to hunt for the right files.</div></div>
+    </div>
+
+    <h2 id="section-friction">Where Things Go Wrong</h2>
+    <p class="section-intro">No usage data is available to analyze, so friction patterns cannot be identified from actual sessions.</p>
+    <div class="friction-categories">
+      <div class="friction-category"><div class="friction-title">Insufficient Data Capture</div><div class="friction-desc">Your usage data is completely empty, with zero sessions, messages, and commits recorded. Without telemetry or session logs, no meaningful friction analysis can be performed.</div></div>
+      <div class="friction-category"><div class="friction-title">Missing Context Signals</div><div class="friction-desc">There are no captured instructions, language preferences, or outcome data tied to your work.</div></div>
+      <div class="friction-category"><div class="friction-title">Absent Outcome Tracking</div><div class="friction-desc">Satisfaction, success, and friction metrics are all empty, so there's no way to know whether your sessions resolved successfully or stalled.</div></div>
+    </div>
+
+    <h2 id="section-features">Existing CC Features to Try</h2>
+    <div class="features-section">
+      <div class="feature-card"><div class="feature-title">Custom Skills</div><div class="feature-oneliner">Reusable prompts defined as markdown files invoked with a single slash command</div><div class="feature-why"><strong>Why for you:</strong> Skills let you codify common workflows like commits, reviews, and tests so you don't have to re-explain them each session.</div></div>
+      <div class="feature-card"><div class="feature-title">Hooks</div><div class="feature-oneliner">Shell commands that auto-run at specific lifecycle events like after file edits</div><div class="feature-why"><strong>Why for you:</strong> Hooks reduce friction by automatically handling formatting and linting.</div></div>
+      <div class="feature-card"><div class="feature-title">MCP Servers</div><div class="feature-oneliner">Connect Claude to external tools, databases, and APIs via Model Context Protocol</div><div class="feature-why"><strong>Why for you:</strong> MCP servers extend Claude's reach into your real systems (GitHub, databases, Slack).</div></div>
+    </div>
+
+    <h2 id="section-horizon">On the Horizon</h2>
+    <p class="section-intro">AI-assisted development is rapidly evolving from single-prompt assistance to orchestrated autonomous workflows.</p>
+    <div class="horizon-section">
+      <div class="horizon-card"><div class="horizon-title">Parallel Agent Swarms for Feature Development</div><div class="horizon-possible">Deploy multiple Claude agents in parallel to tackle different aspects of a feature simultaneously &mdash; compressing days of sequential work into hours of coordinated parallel execution.</div></div>
+      <div class="horizon-card"><div class="horizon-title">Test-Driven Autonomous Iteration Loops</div><div class="horizon-possible">Define a comprehensive test suite upfront, then let Claude iterate autonomously until all tests pass without human intervention.</div></div>
+      <div class="horizon-card"><div class="horizon-title">Continuous Codebase Health Agents</div><div class="horizon-possible">Schedule autonomous agents that continuously audit your codebase for tech debt, security vulnerabilities, and outdated dependencies, then open PRs with proposed fixes.</div></div>
+    </div>
+
+    <div class="fun-ending">
+      <div class="fun-headline">"The Silence Speaks Volumes"</div>
+      <div class="fun-detail">No sessions, no messages, no commits &mdash; just an empty dataset waiting for its first story to be written.</div>
+    </div>
+  </div>
+</body>
+</html>
