@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contract Review Insights</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red:    #ef4444;
+      --yellow: #f59e0b;
+      --green:  #22c55e;
+      --blue:   #3b82f6;
+      --purple: #8b5cf6;
+      --slate0: #f8fafc;
+      --slate1: #f1f5f9;
+      --slate2: #e2e8f0;
+      --slate3: #cbd5e1;
+      --slate5: #64748b;
+      --slate7: #334155;
+      --slate9: #0f172a;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+      background: var(--slate0);
+      color: var(--slate7);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: var(--slate9);
+      color: white;
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .header-icon { font-size: 24px; }
+    .header h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+    .header-sub { font-size: 13px; color: #94a3b8; margin-top: 2px; }
+    .badge {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #94a3b8;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    /* ── Layout ── */
+    .main { max-width: 1200px; margin: 0 auto; padding: 28px 24px; }
+
+    /* ── Stat cards ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: white;
+      border: 1px solid var(--slate2);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .stat-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--slate5); margin-bottom: 6px; }
+    .stat-value { font-size: 28px; font-weight: 700; color: var(--slate9); line-height: 1; }
+    .stat-change { font-size: 12px; color: var(--green); margin-top: 4px; }
+    .stat-change.down { color: var(--red); }
+
+    /* ── Section title ── */
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--slate9);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--slate2);
+    }
+
+    /* ── Charts row ── */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    @media (max-width: 900px) { .charts-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 580px) { .charts-grid { grid-template-columns: 1fr; } }
+
+    .chart-card {
+      background: white;
+      border: 1px solid var(--slate2);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .chart-card h3 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--slate5); margin-bottom: 16px; }
+    .chart-wrap { position: relative; height: 180px; }
+
+    /* ── Risk pill ── */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+    .pill-red    { background: #fef2f2; color: #b91c1c; }
+    .pill-yellow { background: #fffbeb; color: #92400e; }
+    .pill-green  { background: #f0fdf4; color: #166534; }
+
+    /* ── Red flag bar chart (custom) ── */
+    .flag-list { display: flex; flex-direction: column; gap: 10px; }
+    .flag-row { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+    .flag-name { width: 200px; flex-shrink: 0; color: var(--slate7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .flag-bar-track { flex: 1; height: 8px; background: var(--slate1); border-radius: 4px; overflow: hidden; }
+    .flag-bar-fill  { height: 100%; border-radius: 4px; background: var(--red); transition: width 0.6s ease; }
+    .flag-count { width: 32px; text-align: right; font-size: 12px; font-weight: 600; color: var(--slate5); }
+
+    /* ── Wide charts ── */
+    .wide-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    @media (max-width: 720px) { .wide-grid { grid-template-columns: 1fr; } }
+
+    /* ── Recent reviews table ── */
+    .table-card {
+      background: white;
+      border: 1px solid var(--slate2);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 28px;
+    }
+    .table-card-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--slate2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .table-card-header h3 { font-size: 14px; font-weight: 600; color: var(--slate9); }
+    .table-card-header span { font-size: 12px; color: var(--slate5); }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--slate5);
+      background: var(--slate0);
+      padding: 10px 20px;
+      text-align: left;
+      border-bottom: 1px solid var(--slate2);
+    }
+    tbody tr { border-bottom: 1px solid var(--slate1); }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--slate0); }
+    tbody td { padding: 12px 20px; font-size: 13px; color: var(--slate7); }
+    .doc-name { font-weight: 500; color: var(--slate9); }
+    .doc-type { font-size: 11px; color: var(--slate5); }
+
+    /* ── Insights list ── */
+    .insights-card {
+      background: white;
+      border: 1px solid var(--slate2);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .insight-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--slate1);
+    }
+    .insight-item:last-child { border-bottom: none; }
+    .insight-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+    .insight-text { font-size: 13px; color: var(--slate7); line-height: 1.5; }
+    .insight-text strong { color: var(--slate9); }
+
+    /* ── Footer ── */
+    .footer { text-align: center; font-size: 12px; color: var(--slate5); padding: 24px; }
+    .footer a { color: var(--blue); text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <span class="header-icon">⚖️</span>
+    <div>
+      <h1>Contract Review Insights</h1>
+      <div class="header-sub">claude-legal-skill · Analytics Dashboard</div>
+    </div>
+  </div>
+  <span class="badge">Demo Data</span>
+</header>
+
+<main class="main">
+
+  <!-- ── KPI row ── -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Contracts Reviewed</div>
+      <div class="stat-value">247</div>
+      <div class="stat-change">↑ 18% vs last month</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Avg Risk Level</div>
+      <div class="stat-value" style="color:var(--yellow)">🟡 Med</div>
+      <div class="stat-change" style="color:var(--slate5)">Stable</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Critical Issues Found</div>
+      <div class="stat-value" style="color:var(--red)">84</div>
+      <div class="stat-change down">↑ 6 vs last month</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Redlines Suggested</div>
+      <div class="stat-value">312</div>
+      <div class="stat-change">↑ 22% vs last month</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Missing Provisions</div>
+      <div class="stat-value">139</div>
+      <div class="stat-change" style="color:var(--slate5)">Across all reviews</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Avg Clauses / Doc</div>
+      <div class="stat-value">31</div>
+      <div class="stat-change" style="color:var(--slate5)">Based on CUAD categories</div>
+    </div>
+  </div>
+
+  <!-- ── Charts row 1 ── -->
+  <div class="section-title">Distribution</div>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <h3>Contract Types</h3>
+      <div class="chart-wrap">
+        <canvas id="typeChart"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h3>Risk Level Distribution</h3>
+      <div class="chart-wrap">
+        <canvas id="riskChart"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h3>User Position</h3>
+      <div class="chart-wrap">
+        <canvas id="positionChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Red flags + trend ── -->
+  <div class="section-title">Issues &amp; Trends</div>
+  <div class="wide-grid">
+    <div class="chart-card">
+      <h3>Reviews Over Time</h3>
+      <div class="chart-wrap" style="height: 200px">
+        <canvas id="trendChart"></canvas>
+      </div>
+    </div>
+    <div class="insights-card">
+      <div class="section-title" style="margin-bottom:8px">Top Insights</div>
+      <div class="insight-item">
+        <span class="insight-icon">🔴</span>
+        <div class="insight-text"><strong>Liability caps</strong> are the #1 critical issue — 68% of SaaS contracts reviewed have a cap below the 6-month market standard.</div>
+      </div>
+      <div class="insight-item">
+        <span class="insight-icon">🟡</span>
+        <div class="insight-text"><strong>Auto-renewal notices</strong> shorter than 60 days appear in 41% of reviewed agreements — often missed by clients until it's too late.</div>
+      </div>
+      <div class="insight-item">
+        <span class="insight-icon">⚠️</span>
+        <div class="insight-text"><strong>Data export rights</strong> are missing in 55% of SaaS agreements. Most vendors accept this as a high-negotiability ask.</div>
+      </div>
+      <div class="insight-item">
+        <span class="insight-icon">✅</span>
+        <div class="insight-text"><strong>Confidentiality terms</strong> are acceptable in 82% of NDAs reviewed — typically mutual with standard carve-outs.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Red flags frequency ── -->
+  <div class="chart-card" style="margin-bottom: 28px">
+    <h3>Most Frequent Red Flags</h3>
+    <div class="flag-list" id="flagList"></div>
+  </div>
+
+  <!-- ── Recent reviews ── -->
+  <div class="section-title">Recent Activity</div>
+  <div class="table-card">
+    <div class="table-card-header">
+      <h3>Recent Contract Reviews</h3>
+      <span>Last 10 documents</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Document</th>
+          <th>Type</th>
+          <th>Position</th>
+          <th>Risk</th>
+          <th>Issues</th>
+          <th>Redlines</th>
+          <th>Reviewed</th>
+        </tr>
+      </thead>
+      <tbody id="reviewsTable"></tbody>
+    </table>
+  </div>
+
+</main>
+
+<footer class="footer">
+  Built with <a href="https://github.com/bwallace16/claude-legal-skill">claude-legal-skill</a> &mdash;
+  Grounded in the <a href="https://github.com/TheAtticusProject/cuad">CUAD dataset</a> (41 risk categories) &middot;
+  <em>Not legal advice. Always consult qualified counsel for material terms.</em>
+</footer>
+
+<script>
+// ── Shared chart defaults ──────────────────────────────────────────────────
+Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Inter', sans-serif";
+Chart.defaults.font.size = 12;
+Chart.defaults.color = '#64748b';
+
+const COLORS = {
+  red:    '#ef4444',
+  yellow: '#f59e0b',
+  green:  '#22c55e',
+  blue:   '#3b82f6',
+  purple: '#8b5cf6',
+  teal:   '#14b8a6',
+  orange: '#f97316',
+};
+
+// ── Contract Types donut ───────────────────────────────────────────────────
+new Chart(document.getElementById('typeChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['SaaS / MSA', 'NDA', 'M&A Agreement', 'Employment', 'Finder / Broker', 'Other'],
+    datasets: [{
+      data: [98, 62, 34, 27, 14, 12],
+      backgroundColor: [COLORS.blue, COLORS.purple, COLORS.orange, COLORS.teal, COLORS.yellow, '#94a3b8'],
+      borderWidth: 2,
+      borderColor: '#fff',
+    }]
+  },
+  options: {
+    cutout: '65%',
+    plugins: { legend: { position: 'right', labels: { boxWidth: 12, padding: 10, font: { size: 11 } } } },
+    maintainAspectRatio: false,
+  }
+});
+
+// ── Risk Distribution donut ────────────────────────────────────────────────
+new Chart(document.getElementById('riskChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Critical 🔴', 'Important 🟡', 'Acceptable 🟢'],
+    datasets: [{
+      data: [34, 48, 18],
+      backgroundColor: [COLORS.red, COLORS.yellow, COLORS.green],
+      borderWidth: 2,
+      borderColor: '#fff',
+    }]
+  },
+  options: {
+    cutout: '65%',
+    plugins: { legend: { position: 'right', labels: { boxWidth: 12, padding: 10, font: { size: 11 } } } },
+    maintainAspectRatio: false,
+  }
+});
+
+// ── User Position donut ────────────────────────────────────────────────────
+new Chart(document.getElementById('positionChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Customer', 'Receiving Party', 'Buyer', 'Vendor', 'Seller', 'Other'],
+    datasets: [{
+      data: [89, 54, 34, 38, 20, 12],
+      backgroundColor: [COLORS.blue, COLORS.purple, COLORS.teal, COLORS.orange, COLORS.yellow, '#94a3b8'],
+      borderWidth: 2,
+      borderColor: '#fff',
+    }]
+  },
+  options: {
+    cutout: '65%',
+    plugins: { legend: { position: 'right', labels: { boxWidth: 12, padding: 10, font: { size: 11 } } } },
+    maintainAspectRatio: false,
+  }
+});
+
+// ── Reviews Over Time line ─────────────────────────────────────────────────
+const months = ['Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+new Chart(document.getElementById('trendChart'), {
+  type: 'line',
+  data: {
+    labels: months,
+    datasets: [
+      {
+        label: 'Total Reviews',
+        data: [12, 19, 14, 23, 18, 27, 22, 31, 29, 38, 34],
+        borderColor: COLORS.blue,
+        backgroundColor: 'rgba(59,130,246,0.08)',
+        fill: true,
+        tension: 0.4,
+        pointRadius: 3,
+      },
+      {
+        label: 'Critical Issues',
+        data: [4, 7, 5, 9, 6, 10, 8, 11, 9, 13, 12],
+        borderColor: COLORS.red,
+        backgroundColor: 'rgba(239,68,68,0)',
+        fill: false,
+        tension: 0.4,
+        pointRadius: 3,
+        borderDash: [4, 3],
+      }
+    ]
+  },
+  options: {
+    maintainAspectRatio: false,
+    plugins: { legend: { labels: { boxWidth: 12, padding: 12, font: { size: 11 } } } },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+      y: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 } }, beginAtZero: true },
+    }
+  }
+});
+
+// ── Red flags bar ──────────────────────────────────────────────────────────
+const flags = [
+  { name: 'Liability cap < 6 months',         count: 84 },
+  { name: 'Unilateral amendment rights',       count: 71 },
+  { name: 'Auto-renewal notice < 60 days',     count: 58 },
+  { name: 'No termination for convenience',    count: 52 },
+  { name: 'Missing data export rights',        count: 49 },
+  { name: 'Uncapped indemnification',          count: 37 },
+  { name: 'Asymmetric assignment rights',      count: 33 },
+  { name: 'No SLA / uptime guarantee',         count: 28 },
+  { name: 'Offshore jurisdiction (BVI/Cayman)',count: 19 },
+  { name: 'Class action waiver',               count: 14 },
+];
+
+const maxFlag = flags[0].count;
+const container = document.getElementById('flagList');
+flags.forEach(f => {
+  const row = document.createElement('div');
+  row.className = 'flag-row';
+  row.innerHTML = `
+    <span class="flag-name" title="${f.name}">${f.name}</span>
+    <div class="flag-bar-track">
+      <div class="flag-bar-fill" style="width:${(f.count/maxFlag*100).toFixed(1)}%"></div>
+    </div>
+    <span class="flag-count">${f.count}</span>
+  `;
+  container.appendChild(row);
+});
+
+// ── Recent reviews table ───────────────────────────────────────────────────
+const reviews = [
+  { name: 'Acme_SaaS_MSA_v2.pdf',       type: 'SaaS/MSA',    pos: 'Customer',         risk: 'red',    issues: 4, redlines: 6,  date: '2026-06-15' },
+  { name: 'Mutual_NDA_TechCorp.docx',    type: 'NDA',         pos: 'Receiving',        risk: 'green',  issues: 0, redlines: 1,  date: '2026-06-14' },
+  { name: 'Employment_Agmt_SR.pdf',      type: 'Employment',  pos: 'Employee',         risk: 'yellow', issues: 2, redlines: 3,  date: '2026-06-13' },
+  { name: 'Acquisition_LOI_Q2.docx',     type: 'M&A',         pos: 'Seller',           risk: 'red',    issues: 5, redlines: 9,  date: '2026-06-12' },
+  { name: 'Vendor_API_Agreement.pdf',    type: 'SaaS/MSA',    pos: 'Customer',         risk: 'yellow', issues: 3, redlines: 4,  date: '2026-06-11' },
+  { name: 'Finder_Fee_Agmt.docx',        type: 'Finder',      pos: 'Seller',           risk: 'red',    issues: 3, redlines: 5,  date: '2026-06-10' },
+  { name: 'Cloud_Storage_TOS.pdf',       type: 'SaaS/MSA',    pos: 'Customer',         risk: 'yellow', issues: 2, redlines: 2,  date: '2026-06-09' },
+  { name: 'OneWay_NDA_Vendor.pdf',       type: 'NDA',         pos: 'Disclosing',       risk: 'yellow', issues: 1, redlines: 2,  date: '2026-06-08' },
+  { name: 'Merchant_Agmt_Stripe.pdf',    type: 'Merchant',    pos: 'Merchant',         risk: 'yellow', issues: 2, redlines: 3,  date: '2026-06-07' },
+  { name: 'Series_A_SHA_Draft.docx',     type: 'M&A',         pos: 'Buyer',            risk: 'green',  issues: 1, redlines: 2,  date: '2026-06-06' },
+];
+
+const riskLabel = { red: '🔴 Critical', yellow: '🟡 Medium', green: '🟢 Low' };
+const riskPill  = { red: 'pill-red',    yellow: 'pill-yellow', green: 'pill-green' };
+const tbody = document.getElementById('reviewsTable');
+
+reviews.forEach(r => {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td>
+      <div class="doc-name">${r.name}</div>
+    </td>
+    <td><span class="doc-type">${r.type}</span></td>
+    <td>${r.pos}</td>
+    <td><span class="pill ${riskPill[r.risk]}">${riskLabel[r.risk]}</span></td>
+    <td>${r.issues}</td>
+    <td>${r.redlines}</td>
+    <td style="color:var(--slate5)">${r.date}</td>
+  `;
+  tbody.appendChild(tr);
+});
+</script>
+</body>
+</html>
